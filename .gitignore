@@ -1,0 +1,43 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Machine learning artifacts
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.safetensors
+
+# Logs
+*.log
+logs/
+
+# Local databases
+*.db
+*.sqlite3

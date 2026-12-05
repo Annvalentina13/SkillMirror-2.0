@@ -1,0 +1,53 @@
+
+from fastapi import FastAPI
+
+from app.core.config import get_settings
+from app.api.v1.router import api_router
+
+from app.modules.system.schemas import (
+    HealthResponse,
+    SystemInfoResponse
+)
+
+from app.modules.system.service import (
+    get_health_status,
+    get_system_info
+)
+
+
+settings = get_settings()
+
+
+app = FastAPI(
+    title=f"{settings.app_name} API",
+    description=(
+        "Explainable AI-powered career "
+        "intelligence platform"
+    ),
+    version=settings.app_version,
+    debug=settings.app_debug
+)
+
+
+app.include_router(
+    api_router,
+    prefix="/api/v1"
+)
+
+
+@app.get(
+    "/",
+    response_model=SystemInfoResponse,
+    tags=["System"]
+)
+def root():
+    return get_system_info()
+
+
+@app.get(
+    "/health",
+    response_model=HealthResponse,
+    tags=["System"]
+)
+def health():
+    return get_health_status()
