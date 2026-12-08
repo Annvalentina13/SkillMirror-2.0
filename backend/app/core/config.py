@@ -77,6 +77,13 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
+    jwt_secret_key: SecretStr
+    jwt_access_token_expire_minutes: int = Field(
+        default=30,
+        ge=1,
+        le=1440,
+)
+
 
 @lru_cache
 def get_settings() -> Settings:
