@@ -14,6 +14,9 @@ from app.modules.system.service import (
     get_system_info
 )
 
+from app.api.auth import router as auth_router
+
+from app.api.careers import router as career_router
 
 settings = get_settings()
 
@@ -28,10 +31,20 @@ app = FastAPI(
     debug=settings.app_debug
 )
 
+app.include_router(
+    auth_router,
+    prefix="/api/v1",
+)
+
 
 app.include_router(
     api_router,
     prefix="/api/v1"
+)
+
+app.include_router(
+    career_router,
+    prefix="/api/v1",
 )
 
 
