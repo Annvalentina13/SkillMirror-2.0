@@ -79,9 +79,10 @@ def test_invalid_endpoint():
 def test_configuration():
 
     settings = Settings(
-        _env_file=None,
-        app_env="testing",
-        app_debug=False
+    _env_file=None,
+    app_env="testing",
+    app_debug=False,
+    jwt_secret_key="test-only-secret-key-not-for-production-123456"
     )
 
     assert settings.app_env == "testing"
