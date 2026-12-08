@@ -3,7 +3,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -11,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 class Settings(BaseSettings):
 
+    # Application configuration
     app_name: str = "SkillMirror 2.0"
     app_version: str = "0.1.0"
 
@@ -21,6 +24,51 @@ class Settings(BaseSettings):
     ] = "development"
 
     app_debug: bool = False
+
+    # Database connection configuration
+    db_host: str = "localhost"
+    db_port: int = Field(default=5433, ge=1, le=65535)
+    db_name: str = "skillmirror_dev"
+    db_user: str = "skillmirror_dev_app"
+    db_password: SecretStr | None = None
+
+    # Database connection pool configuration
+    db_pool_size: int = Field(default=5, ge=1)
+    db_max_overflow: int = Field(default=5, ge=0)
+    db_pool_timeout: int = Field(default=30, gt=0)
+    db_pool_recycle: int = Field(default=1800, gt=0)
+
+    # Database behaviour
+    db_echo: bool = False
+    db_schema: str = "skillmirror"
+
+    @property
+    def database_url(self) -> URL:
+
+        if (
+            self.db_password is None
+            or not self.db_password.get_secret_value()
+        ):
+            raise ValueError(
+                "DB_PASSWORD must be configured."
+            )
+
+        if self.app_env == "testing" and (
+            self.db_name != "skillmirror_test"
+            or self.db_user != "skillmirror_test_app"
+        ):
+            raise ValueError(
+                "Testing requires dedicated test database credentials."
+            )
+
+        return URL.create(
+            drivername="postgresql+psycopg",
+            username=self.db_user,
+            password=self.db_password.get_secret_value(),
+            host=self.db_host,
+            port=self.db_port,
+            database=self.db_name
+        )
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
