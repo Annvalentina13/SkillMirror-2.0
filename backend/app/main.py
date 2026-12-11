@@ -26,6 +26,17 @@ from app.api.market import (
     router as market_router,
 )
 
+from app.api.learning import router as learning_router
+
+from app.api.assessment import router as assessment_router
+from app.api.interview import router as interview_router
+
+from app.api.copilot import router as copilot_router
+
+from app.api.portfolio import router as portfolio_router
+
+from app.api.applications import router as applications_router
+
 settings = get_settings()
 
 
@@ -62,6 +73,36 @@ app.include_router(
 
 app.include_router(
     market_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    learning_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    assessment_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    interview_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    copilot_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    portfolio_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    applications_router,
     prefix="/api/v1",
 )
 

@@ -66,6 +66,26 @@ class Settings(BaseSettings):
 
     job_provider: Literal["mock", "adzuna"] = "mock"
 
+    # AI Career Copilot configuration
+
+    copilot_provider: Literal["local", "groq"] = "local"
+
+    groq_api_key: SecretStr | None = None
+
+    groq_model: str = "openai/gpt-oss-20b"
+
+    groq_timeout: float = Field(
+        default=30.0,
+        gt=0,
+        le=120,
+    )
+
+    groq_max_tokens: int = Field(
+        default=2048,
+        ge=128,
+        le=8192
+    )
+
     @property
     def database_url(self) -> URL:
 

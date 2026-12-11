@@ -26,6 +26,7 @@ EXPECTED_TABLES = {
     "skillmirror.resumes",
     "skillmirror.career_bookmarks",
     "skillmirror.opportunity_bookmarks",
+    "skillmirror.job_applications",
 }
 
 

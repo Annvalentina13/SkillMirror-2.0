@@ -13,7 +13,7 @@ from app.db.base import Base
 # Import models so all tables are registered.
 import app.db.models
 import app.db.opportunity_bookmark
-
+import app.db.job_application
 
 config = context.config
 
