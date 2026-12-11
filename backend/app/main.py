@@ -18,6 +18,14 @@ from app.api.auth import router as auth_router
 
 from app.api.careers import router as career_router
 
+from app.api.opportunities import (
+    router as opportunity_router,
+)
+
+from app.api.market import (
+    router as market_router,
+)
+
 settings = get_settings()
 
 
@@ -47,6 +55,15 @@ app.include_router(
     prefix="/api/v1",
 )
 
+app.include_router(
+    opportunity_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    market_router,
+    prefix="/api/v1",
+)
 
 @app.get(
     "/",

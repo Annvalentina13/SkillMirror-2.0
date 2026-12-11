@@ -42,6 +42,30 @@ class Settings(BaseSettings):
     db_echo: bool = False
     db_schema: str = "skillmirror"
 
+    # External job market API configuration
+    adzuna_app_id: str | None = None
+    adzuna_app_key: SecretStr | None = None
+
+    job_api_timeout: float = Field(
+        default=15.0,
+        gt=0,
+        le=60
+    )
+
+    job_api_cache_ttl: int = Field(
+        default=300,
+        ge=0,
+        le=86400
+    )
+
+    job_api_cache_max_entries: int = Field(
+        default=128,
+        ge=1,
+        le=1024
+    )
+
+    job_provider: Literal["mock", "adzuna"] = "mock"
+
     @property
     def database_url(self) -> URL:
 
