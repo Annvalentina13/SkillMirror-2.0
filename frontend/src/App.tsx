@@ -22,24 +22,11 @@ import { OpportunityPage } from './features/opportunities/OpportunityPage'
 import { MarketPage } from './features/market/MarketPage'
 import { ApplicationsPage } from './features/applications/ApplicationsPage'
 
+import { CopilotPage } from './features/copilot/CopilotPage'
+import { PortfolioPage } from './features/portfolio/PortfolioPage'
+
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AppLayout } from './components/layout/AppLayout'
-import { ModulePage } from './pages/ModulePage'
-import { navigationItems } from './config/navigation'
-
-const activeRoutes = [
-  '/dashboard',
-  '/careers',
-  '/skills',
-  '/resume',
-  '/roadmap',
-  '/curriculum',
-  '/assessments',
-  '/interviews',
-  '/opportunities',
-  '/market',
-  '/applications',
-]
 
 function App() {
   return (
@@ -53,6 +40,7 @@ function App() {
         <Route element={<AppLayout />}>
 
           <Route path="/dashboard" element={<DashboardPage />} />
+
           <Route path="/careers" element={<CareerExplorerPage />} />
           <Route path="/skills" element={<SkillIntelligencePage />} />
           <Route path="/resume" element={<ResumeStudioPage />} />
@@ -66,15 +54,8 @@ function App() {
           <Route path="/market" element={<MarketPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
 
-          {navigationItems
-            .filter((item) => !activeRoutes.includes(item.path))
-            .map((item) => (
-              <Route
-                key={item.path}
-                path={item.path}
-                element={<ModulePage path={item.path} />}
-              />
-            ))}
+          <Route path="/copilot" element={<CopilotPage />} />
+          <Route path="/portfolio" element={<PortfolioPage />} />
 
         </Route>
 
