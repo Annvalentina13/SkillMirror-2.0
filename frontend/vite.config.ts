@@ -1,5 +1,4 @@
-
-import react from '@vitejs/plugin-react'
+﻿import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
@@ -7,8 +6,24 @@ export default defineConfig({
   devtools: {
     apply: 'serve',
   },
+
   plugins: [
     react(),
     tailwindcss(),
   ],
+
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+
+    proxy: {
+      '/backend': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+        rewrite: (path) =>
+          path.replace(/^\/backend/, ''),
+      },
+    },
+  },
 })
