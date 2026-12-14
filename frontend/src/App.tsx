@@ -8,10 +8,21 @@ import { LoginPage } from './features/auth/LoginPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { ProfilePage } from './features/auth/ProfilePage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
+import { CareerExplorerPage } from './features/careers/CareerExplorerPage'
+import { SkillIntelligencePage } from './features/skills/SkillIntelligencePage'
+import { ResumeStudioPage } from './features/resume/ResumeStudioPage'
+
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AppLayout } from './components/layout/AppLayout'
 import { ModulePage } from './pages/ModulePage'
 import { navigationItems } from './config/navigation'
+
+const activeRoutes = [
+  '/dashboard',
+  '/careers',
+  '/skills',
+  '/resume',
+]
 
 function App() {
   return (
@@ -23,20 +34,19 @@ function App() {
       />
 
       <Route path="/login" element={<LoginPage />} />
-
       <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<ProtectedRoute />}>
 
         <Route element={<AppLayout />}>
 
-          <Route
-            path="/dashboard"
-            element={<DashboardPage />}
-          />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/careers" element={<CareerExplorerPage />} />
+          <Route path="/skills" element={<SkillIntelligencePage />} />
+          <Route path="/resume" element={<ResumeStudioPage />} />
 
           {navigationItems
-            .filter((item) => item.path !== '/dashboard')
+            .filter((item) => !activeRoutes.includes(item.path))
             .map((item) => (
               <Route
                 key={item.path}
@@ -47,10 +57,7 @@ function App() {
 
         </Route>
 
-        <Route
-          path="/profile"
-          element={<ProfilePage />}
-        />
+        <Route path="/profile" element={<ProfilePage />} />
 
       </Route>
 
