@@ -8,6 +8,7 @@ import { LoginPage } from './features/auth/LoginPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { ProfilePage } from './features/auth/ProfilePage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
+
 import { CareerExplorerPage } from './features/careers/CareerExplorerPage'
 import { SkillIntelligencePage } from './features/skills/SkillIntelligencePage'
 import { ResumeStudioPage } from './features/resume/ResumeStudioPage'
@@ -16,6 +17,10 @@ import { RoadmapPage } from './features/roadmap/RoadmapPage'
 import { CurriculumPage } from './features/curriculum/CurriculumPage'
 import { AssessmentsPage } from './features/assessments/AssessmentsPage'
 import { InterviewPage } from './features/interviews/InterviewPage'
+
+import { OpportunityPage } from './features/opportunities/OpportunityPage'
+import { MarketPage } from './features/market/MarketPage'
+import { ApplicationsPage } from './features/applications/ApplicationsPage'
 
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { AppLayout } from './components/layout/AppLayout'
@@ -31,6 +36,9 @@ const activeRoutes = [
   '/curriculum',
   '/assessments',
   '/interviews',
+  '/opportunities',
+  '/market',
+  '/applications',
 ]
 
 function App() {
@@ -53,6 +61,10 @@ function App() {
           <Route path="/curriculum" element={<CurriculumPage />} />
           <Route path="/assessments" element={<AssessmentsPage />} />
           <Route path="/interviews" element={<InterviewPage />} />
+
+          <Route path="/opportunities" element={<OpportunityPage />} />
+          <Route path="/market" element={<MarketPage />} />
+          <Route path="/applications" element={<ApplicationsPage />} />
 
           {navigationItems
             .filter((item) => !activeRoutes.includes(item.path))
