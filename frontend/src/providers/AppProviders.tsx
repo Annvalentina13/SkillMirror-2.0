@@ -1,12 +1,11 @@
 ﻿import type { ReactNode } from 'react'
 
-import {
-  QueryClientProvider,
-} from '@tanstack/react-query'
-
+import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'sonner'
+
 import { queryClient } from '../lib/queryClient'
+import { AuthProvider } from '../features/auth/AuthProvider'
 
 interface AppProvidersProps {
   children: ReactNode
@@ -18,13 +17,15 @@ export function AppProviders({
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        {children}
+        <AuthProvider>
+          {children}
 
-        <Toaster
-          position="top-right"
-          richColors
-          closeButton
-        />
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+          />
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   )
