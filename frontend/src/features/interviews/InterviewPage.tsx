@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { MessagesSquare, ArrowLeft, ArrowRight } from 'lucide-react'
 
@@ -109,6 +109,25 @@ export function InterviewPage() {
 
       {generate.isPending && <LoadingState />}
       {generate.isError && <ErrorState error={generate.error} />}
+
+      {generate.isSuccess && generate.variables && (
+        <Panel>
+          <p role="status" className="text-sm text-slate-300">
+            Requested: {generate.variables.count} | Generated: {questions.length}
+          </p>
+          {questions.length < generate.variables.count && (
+            <p className="mt-2 text-sm text-amber-400">
+              The question bank does not contain enough matching questions.
+              Choose a smaller count, more skills, or a different difficulty.
+            </p>
+          )}
+          {count !== generate.variables.count && (
+            <p className="mt-2 text-sm text-slate-400">
+              Your count has changed. Generate a new session to apply it.
+            </p>
+          )}
+        </Panel>
+      )}
 
       {generate.isSuccess && !questions.length && (
         <EmptyState message="No interview questions are available for this selection." />

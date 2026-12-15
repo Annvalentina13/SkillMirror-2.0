@@ -1,6 +1,9 @@
 import re
 
-from app.data.question_bank import INTERVIEW_BANK
+from app.data.question_bank import INTERVIEW_BANK as BASE_INTERVIEW_BANK
+from app.data.quantity_question_bank import EXTRA_INTERVIEWS
+
+INTERVIEW_BANK = [*BASE_INTERVIEW_BANK, *EXTRA_INTERVIEWS]
 
 from app.schemas.assessment import (
     QuestionRequest,

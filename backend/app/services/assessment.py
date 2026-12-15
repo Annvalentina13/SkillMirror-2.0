@@ -1,4 +1,7 @@
-from app.data.question_bank import QUESTION_BANK
+from app.data.question_bank import QUESTION_BANK as BASE_QUESTION_BANK
+from app.data.quantity_question_bank import EXTRA_QUESTIONS
+
+QUESTION_BANK = [*BASE_QUESTION_BANK, *EXTRA_QUESTIONS]
 
 from app.schemas.assessment import (
     QuestionRequest,
@@ -29,6 +32,8 @@ def select_questions(
     }
 
     results = []
+    seen_ids = set()
+    seen_prompts = set()
 
     for question in bank:
 
@@ -46,6 +51,11 @@ def select_questions(
         ):
             continue
 
+        prompt = " ".join(question["prompt"].casefold().split())
+        if question["id"] in seen_ids or prompt in seen_prompts:
+            continue
+        seen_ids.add(question["id"])
+        seen_prompts.add(prompt)
         results.append(question)
 
     return results[:request.count]

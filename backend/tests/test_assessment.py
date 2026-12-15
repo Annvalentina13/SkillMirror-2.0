@@ -47,7 +47,7 @@ def test_skill_filter():
         QuestionRequest(skills=["Python"])
     )
 
-    assert len(result) == 4
+    assert len(result) == 10
     assert all(q.skill == "Python" for q in result)
 
 

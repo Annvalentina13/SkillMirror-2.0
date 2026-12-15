@@ -35,7 +35,7 @@ def test_interview_skill_filter():
         QuestionRequest(skills=["Python"])
     )
 
-    assert len(questions) == 2
+    assert len(questions) == 10
 
 
 def test_reference_answer_hidden():
