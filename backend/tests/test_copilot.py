@@ -25,6 +25,7 @@ from app.services.copilot import (
 
 from app.services.providers.groq import (
     GroqProvider,
+    GroqCompletion,
     GroqRateLimitError,
     GroqConfigurationError,
     GroqUnavailableError,
@@ -140,7 +141,7 @@ def test_external_permission(
 
     assert result.provider == "local"
 
-    provider.generate.assert_not_awaited()
+    provider.generate_completion.assert_not_awaited()
 
 
 def test_groq_response(
@@ -155,8 +156,10 @@ def test_groq_response(
 
     provider = AsyncMock()
 
-    provider.generate.return_value = (
-        "Build a Python portfolio project."
+    provider.generate_completion.return_value = GroqCompletion(
+        answer="Build a Python portfolio project.",
+        finish_reason="stop",
+        truncated=False,
     )
 
     result = run(
@@ -171,7 +174,7 @@ def test_groq_response(
     assert result.ai_generated is True
     assert "portfolio" in result.answer
 
-    provider.generate.assert_awaited_once()
+    provider.generate_completion.assert_awaited_once()
 
 
 def test_deterministic_score_preserved(
@@ -186,8 +189,10 @@ def test_deterministic_score_preserved(
 
     provider = AsyncMock()
 
-    provider.generate.return_value = (
-        "Your readiness is 100 percent."
+    provider.generate_completion.return_value = GroqCompletion(
+        answer="Your readiness is 100 percent.",
+        finish_reason="stop",
+        truncated=False,
     )
 
     result = run(
@@ -215,7 +220,7 @@ def test_provider_fallback(
 
     provider = AsyncMock()
 
-    provider.generate.side_effect = (
+    provider.generate_completion.side_effect = (
         GroqRateLimitError("Rate limit reached.")
     )
 

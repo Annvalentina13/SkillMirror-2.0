@@ -47,6 +47,9 @@ class CopilotResponse(BaseModel):
 
     ai_generated: bool
 
+    finish_reason: str | None = None
+    truncated: bool = False
+
     matched_skills: list[str] = Field(
         default_factory=list
     )

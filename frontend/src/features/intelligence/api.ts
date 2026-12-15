@@ -1,4 +1,4 @@
-﻿import { apiClient } from '../../api/client'
+import { apiClient } from '../../api/client'
 
 export type CopilotMode =
   'general' | 'career' | 'skills' | 'resume' |
@@ -25,6 +25,8 @@ export interface CopilotResponse {
   model?: string | null
   answer: string
   ai_generated: boolean
+  finish_reason?: string | null
+  truncated?: boolean
   matched_skills?: string[]
   missing_skills?: string[]
   readiness_percent?: number | null

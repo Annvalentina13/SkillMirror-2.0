@@ -1,3 +1,6 @@
+
+from dataclasses import dataclass
+
 import httpx
 
 from app.core.config import Settings
@@ -6,6 +9,8 @@ from app.core.config import Settings
 GROQ_URL = (
     "https://api.groq.com/openai/v1/chat/completions"
 )
+
+MAX_ANSWER_CHARACTERS = 16000
 
 
 class GroqError(RuntimeError):
@@ -24,6 +29,14 @@ class GroqUnavailableError(GroqError):
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class GroqCompletion:
+
+    answer: str
+    finish_reason: str | None
+    truncated: bool
+
+
 class GroqProvider:
 
     def __init__(
@@ -40,6 +53,19 @@ class GroqProvider:
         system_prompt: str,
         user_prompt: str,
     ) -> str:
+
+        completion = await self.generate_completion(
+            system_prompt,
+            user_prompt,
+        )
+
+        return completion.answer
+
+    async def generate_completion(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> GroqCompletion:
 
         secret = self.settings.groq_api_key
 
@@ -117,7 +143,9 @@ class GroqProvider:
 
             data = response.json()
 
-            answer = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+
+            answer = choice["message"]["content"]
 
             if not isinstance(answer, str):
                 raise ValueError("Invalid answer.")
@@ -127,15 +155,33 @@ class GroqProvider:
             if not answer:
                 raise ValueError("Empty answer.")
 
+            finish_reason = choice.get("finish_reason")
+
+            if (
+                finish_reason is not None
+                and not isinstance(finish_reason, str)
+            ):
+                finish_reason = None
+
         except (
             ValueError,
             TypeError,
             KeyError,
             IndexError,
+            AttributeError,
         ):
 
             raise GroqUnavailableError(
                 "AI provider returned an invalid response."
             ) from None
 
-        return answer[:16000]
+        truncated = (
+            finish_reason == "length"
+            or len(answer) > MAX_ANSWER_CHARACTERS
+        )
+
+        return GroqCompletion(
+            answer=answer[:MAX_ANSWER_CHARACTERS],
+            finish_reason=finish_reason,
+            truncated=truncated,
+        )

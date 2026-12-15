@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 
@@ -8,7 +8,11 @@ import {
   User,
   Trash2,
   ShieldCheck,
+  Copy,
+  AlertTriangle,
 } from 'lucide-react'
+
+import { toast } from 'sonner'
 
 import { intelligenceApi } from '../intelligence/api'
 
@@ -19,6 +23,7 @@ import type {
 } from '../intelligence/api'
 
 import { parseSkills } from '../skills/api'
+import { MarkdownRenderer } from '../../components/shared/MarkdownRenderer'
 
 import {
   PageHeader,
@@ -73,6 +78,8 @@ export function CopilotPage() {
   })
 
   const externalAvailable =
+    !status.isError &&
+    status.data?.active_provider === 'groq' &&
     status.data?.external_ai_configured === true
 
   const chat = useMutation({
@@ -110,7 +117,9 @@ export function CopilotPage() {
       !question.trim() ||
       parseSkills(existing).length > 100 ||
       parseSkills(required).length > 100
-    ) return
+    ) {
+      return
+    }
 
     chat.mutate({
       question: question.trim(),
@@ -146,7 +155,7 @@ export function CopilotPage() {
                 <p className="mt-1 text-xs text-slate-400">
                   {externalAvailable
                     ? 'External AI is configured'
-                    : 'External AI is not configured'}
+                    : 'External AI is not active or unavailable'}
                 </p>
 
                 {status.data.model && (
@@ -230,15 +239,19 @@ export function CopilotPage() {
             </label>
 
             <label className="block space-y-2">
-              <span className="text-sm">Required skills</span>
+              <span className="text-sm">Required skills for target career</span>
 
               <textarea
                 rows={3}
                 value={required}
                 onChange={(e) => setRequired(e.target.value)}
-                placeholder="Docker, PyTorch, SQL..."
+                placeholder="Python, SQL, Git, FastAPI, Docker..."
                 className={inputClass}
               />
+              <span className="block text-xs leading-relaxed text-slate-400">
+                Enter all required skills, including those you already have,
+                not just the skills you need to develop.
+              </span>
             </label>
           </div>
         </fieldset>
@@ -304,17 +317,71 @@ export function CopilotPage() {
                       ? 'AI-generated guidance'
                       : 'Local guidance'}
                     {' | '}{entry.response.provider}
+                    {entry.response.ai_generated && entry.response.model && (
+                      <span className="ml-2 text-slate-400">
+                        {entry.response.model}
+                      </span>
+                    )}
                   </p>
 
-                  <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-300">
-                    {entry.response.answer}
+                  {entry.response.ai_generated && entry.response.truncated === true && (
+                    <div
+                      role="status"
+                      className="flex items-start gap-3 rounded-xl border border-amber-700/60 bg-amber-950/30 p-4"
+                    >
+                      <AlertTriangle
+                        size={20}
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-amber-400"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <p className="text-sm font-semibold text-amber-300">
+                          Response may be incomplete
+                        </p>
+                        <p className="text-xs leading-relaxed text-slate-300">
+                          The AI reached its generation or output limit.
+                          Ask a shorter or more focused question for further guidance.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <MarkdownRenderer content={entry.response.answer} />
+
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(
+                            entry.response.answer
+                          )
+
+                          toast.success('Response copied')
+                        } catch {
+                          toast.error('Unable to copy response')
+                        }
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-400 transition-colors hover:border-blue-500 hover:text-blue-400"
+                    >
+                      <Copy size={14} />
+                      Copy response
+                    </button>
                   </div>
 
                   {entry.response.readiness_percent != null && (
-                    <Score
-                      label="Skill readiness"
-                      value={entry.response.readiness_percent}
-                    />
+                    <div className="space-y-2">
+                      <Score
+                        label="Reported skill overlap"
+                        value={entry.response.readiness_percent}
+                      />
+
+                      <p className="text-xs leading-relaxed text-slate-500">
+                        Calculated from your reported skills and supplied
+                        career requirements. This score does not measure
+                        professional proficiency or employment probability.
+                      </p>
+                    </div>
                   )}
 
                   {!!entry.response.matched_skills?.length && (
