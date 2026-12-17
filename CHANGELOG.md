@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.1 - 2026-12-17
+
+### Fixed
+- Corrected PowerShell JSON array deserialization.
+- Fixed backend and frontend child process termination.
+- Added process identity verification during shutdown.
+- Added application port release verification.
+- Retained process state when shutdown fails.
+
+### Validation
+- Repeated startup and shutdown cycles completed.
+- Existing application functionality preserved.
+
 ## Proposed v1.0.0 — 2026-12-17
 - Added dynamic Groq assessments and interviews, strict response validation, batching and persistent question storage.
 - Added semantic interview scoring with keyword fallback and updated frontend skill input and feedback.
