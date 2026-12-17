@@ -13,7 +13,7 @@ import type {
   AssessmentQuestion,
 } from '../development/api'
 
-import { QuestionSetup } from '../development/QuestionSetup'
+import { AIQuestionSetup } from '../development/AIQuestionSetup'
 
 import {
   PageHeader,
@@ -28,7 +28,7 @@ import {
 } from '../../components/ui/Common'
 
 export function AssessmentsPage() {
-  const [skills, setSkills] = useState('Python')
+  const [skills, setSkills] = useState<string[]>(['Python'])
   const [difficulty, setDifficulty] = useState<Difficulty>('all')
   const [count, setCount] = useState(5)
   const [questions, setQuestions] = useState<AssessmentQuestion[]>([])
@@ -58,11 +58,11 @@ export function AssessmentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Skill Assessments"
-        description="Practise technical questions and receive explanations for your answers."
+        description="Practise custom skills with AI-generated or local questions and receive explanations for your answers."
       />
 
       <Panel title="Configure assessment">
-        <QuestionSetup
+        <AIQuestionSetup
           skills={skills}
           setSkills={setSkills}
           difficulty={difficulty}
@@ -80,7 +80,14 @@ export function AssessmentsPage() {
         />
       </Panel>
 
-      {generate.isPending && <LoadingState />}
+      {generate.isPending && (
+        <>
+          <LoadingState />
+          <p role="status" className="text-sm text-slate-400">
+            Generating questions. Larger requests may require several AI batches.
+          </p>
+        </>
+      )}
       {generate.isError && <ErrorState error={generate.error} />}
 
       {generate.isSuccess && generate.variables && (
@@ -90,7 +97,7 @@ export function AssessmentsPage() {
           </p>
           {questions.length < generate.variables.count && (
             <p className="mt-2 text-sm text-amber-400">
-              The question bank does not contain enough matching questions.
+              Fewer questions were returned than requested.
               Choose a smaller count, more skills, or a different difficulty.
             </p>
           )}

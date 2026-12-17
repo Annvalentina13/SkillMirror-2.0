@@ -1,4 +1,4 @@
-﻿import axios from 'axios'
+import axios from 'axios'
 import { env } from '../config/env'
 
 export const apiClient = axios.create({
@@ -28,6 +28,14 @@ export function setUnauthorizedHandler(
 
 apiClient.interceptors.request.use(
   (config) => {
+    // AI generation can involve several sequential provider requests.
+    // Keep the normal timeout for unrelated API requests.
+    if (/(?:^|\/)(?:assessments|interviews)\/generate\/?(?:\?.*)?$/.test(config.url ?? '')) {
+      config.timeout = Math.max(config.timeout ?? 0, 360_000)
+    } else if (/(?:^|\/)interviews\/evaluate\/?(?:\?.*)?$/.test(config.url ?? '')) {
+      config.timeout = Math.max(config.timeout ?? 0, 130_000)
+    }
+
     if (accessToken) {
       config.headers.Authorization =
         `Bearer ${accessToken}`

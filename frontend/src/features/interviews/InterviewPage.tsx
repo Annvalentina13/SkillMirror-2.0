@@ -10,7 +10,7 @@ import type {
   InterviewFeedback,
 } from '../development/api'
 
-import { QuestionSetup } from '../development/QuestionSetup'
+import { AIQuestionSetup } from '../development/AIQuestionSetup'
 
 import {
   PageHeader,
@@ -26,8 +26,24 @@ import {
   secondaryButtonClass,
 } from '../../components/ui/Common'
 
+type SemanticEvaluation = {
+  correctness: number
+  completeness: number
+  relevance: number
+  clarity: number
+  strengths: string[]
+  improvements: string[]
+  summary: string
+}
+
+type EnhancedFeedback = InterviewFeedback & {
+  evaluation_mode?: 'keyword' | 'semantic'
+  semantic_evaluation?: SemanticEvaluation | null
+  overall_score?: number | null
+}
+
 export function InterviewPage() {
-  const [skills, setSkills] = useState('Python')
+  const [skills, setSkills] = useState<string[]>(['Python'])
   const [difficulty, setDifficulty] = useState<Difficulty>('all')
   const [count, setCount] = useState(5)
   const [questions, setQuestions] = useState<InterviewQuestion[]>([])
@@ -37,7 +53,7 @@ export function InterviewPage() {
     useState<Record<string, string>>({})
 
   const [feedback, setFeedback] =
-    useState<Record<string, InterviewFeedback>>({})
+    useState<Record<string, EnhancedFeedback>>({})
 
   const evaluate = useMutation({
     mutationFn: ({
@@ -71,6 +87,14 @@ export function InterviewPage() {
   const current = questions[index]
   const currentFeedback = current ? feedback[current.id] : undefined
   const completed = Object.keys(feedback).length
+  const semantic = currentFeedback?.evaluation_mode === 'semantic'
+    ? currentFeedback.semantic_evaluation
+    : null
+  const semanticScores = Object.values(feedback).flatMap((item) =>
+    item.evaluation_mode === 'semantic' && typeof item.overall_score === 'number'
+      ? [item.overall_score]
+      : []
+  )
 
   const average = completed
     ? Object.values(feedback).reduce(
@@ -83,11 +107,11 @@ export function InterviewPage() {
     <div className="space-y-6">
       <PageHeader
         title="Interview Lab"
-        description="Practise technical interview questions and receive explainable feedback on your answers."
+        description="Practise custom skills and receive AI-assisted or keyword-based interview feedback."
       />
 
       <Panel title="Configure interview practice">
-        <QuestionSetup
+        <AIQuestionSetup
           skills={skills}
           setSkills={setSkills}
           difficulty={difficulty}
@@ -107,7 +131,14 @@ export function InterviewPage() {
         />
       </Panel>
 
-      {generate.isPending && <LoadingState />}
+      {generate.isPending && (
+        <>
+          <LoadingState />
+          <p role="status" className="text-sm text-slate-400">
+            Generating questions. Larger requests may require several AI batches.
+          </p>
+        </>
+      )}
       {generate.isError && <ErrorState error={generate.error} />}
 
       {generate.isSuccess && generate.variables && (
@@ -117,7 +148,7 @@ export function InterviewPage() {
           </p>
           {questions.length < generate.variables.count && (
             <p className="mt-2 text-sm text-amber-400">
-              The question bank does not contain enough matching questions.
+              Fewer questions were returned than requested.
               Choose a smaller count, more skills, or a different difficulty.
             </p>
           )}
@@ -192,7 +223,43 @@ export function InterviewPage() {
 
           {currentFeedback && (
             <>
-              <Panel title="Answer evaluation">
+              {semantic && currentFeedback.overall_score != null ? (
+                <Panel title="AI-assisted evaluation">
+                  <Score label="Overall semantic score" value={currentFeedback.overall_score} />
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    {([
+                      ['Technical correctness', semantic.correctness, 40],
+                      ['Completeness', semantic.completeness, 30],
+                      ['Relevance', semantic.relevance, 20],
+                      ['Clarity', semantic.clarity, 10],
+                    ] as const).map(([label, value, weight]) => (
+                      <div key={label} className="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span>{label}</span><span>{value}%</span>
+                        </div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-full bg-blue-500" style={{ width: `${value}%` }} />
+                        </div>
+                        <p className="mt-2 text-xs text-slate-400">Weight: {weight}%</p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-5 whitespace-pre-wrap text-sm text-slate-300">{semantic.summary}</p>
+                  <div className="mt-5 grid gap-5 md:grid-cols-2">
+                    <div><h4 className="mb-3 font-medium text-emerald-400">Strengths</h4>
+                      {semantic.strengths.length ? <TextList items={semantic.strengths} /> : <p className="text-sm text-slate-400">No strengths identified in this response.</p>}
+                    </div>
+                    <div><h4 className="mb-3 font-medium text-amber-400">Areas for improvement</h4>
+                      {semantic.improvements.length ? <TextList items={semantic.improvements} /> : <p className="text-sm text-slate-400">No additional improvements suggested.</p>}
+                    </div>
+                  </div>
+                </Panel>
+              ) : (
+                <Panel title="Keyword-based feedback">
+                  <p className="text-sm text-slate-300">Semantic feedback is unavailable or not enabled. The concept coverage below is based on keyword matching, not a correctness score.</p>
+                </Panel>
+              )}
+              <Panel title="Concept coverage">
                 <Score
                   label="Concept coverage"
                   value={currentFeedback.concept_coverage_percent}
@@ -274,6 +341,12 @@ export function InterviewPage() {
             label="Average concept coverage"
             value={average}
           />
+          {semanticScores.length > 0 && (
+            <div className="mt-6">
+              <Score label="Average semantic score" value={Math.round(100 * semanticScores.reduce((sum, value) => sum + value, 0) / semanticScores.length) / 100} />
+              <p className="mt-2 text-xs text-slate-400">Based on {semanticScores.length} of {completed} evaluated questions. Keyword-only results are excluded.</p>
+            </div>
+          )}
           <p className="mt-4 text-sm text-slate-400">
             All {completed} questions evaluated.
           </p>
