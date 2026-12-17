@@ -14,6 +14,7 @@ from app.db.base import Base
 import app.db.models
 import app.db.opportunity_bookmark
 import app.db.job_application
+import app.db.generated_question
 
 config = context.config
 
