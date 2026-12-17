@@ -41,3 +41,6 @@ logs/
 # Local databases
 *.db
 *.sqlite3
+/.skillmirror-processes.json
+/final-project-inventory.txt
+/releases/

@@ -1,0 +1,7 @@
+SkillMirror documentation and startup-script overlay
+
+Contains 13 Markdown documents and two Windows PowerShell scripts. Extract into the existing repository root after reviewing/backing up README.md. Existing docs/adr remains untouched. No application source or credentials included.
+
+Add /.skillmirror-processes.json and /final-project-inventory.txt to the root .gitignore (do not replace the existing ignore file). Review git diff. Run startup and shutdown scripts on your Windows machine. They launch local processes only, do not install dependencies, do not start PostgreSQL, do not migrate, and do not prove HTTP readiness. Verify both URLs and terminal windows. Stop manually if a child process remains. PowerShell runtime behavior has not been tested in this Linux environment.
+
+After verification, stage only intended documentation, scripts and ignore changes. The application source archive should be generated locally from a reviewed Git commit, not from this overlay. Check tracked files and history for secrets before publishing.
