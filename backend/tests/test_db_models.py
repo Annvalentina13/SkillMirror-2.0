@@ -16,6 +16,12 @@ from app.db.models import (
 )
 
 
+import app.db.generated_question
+
+import app.db.models
+import app.db.opportunity_bookmark
+import app.db.job_application
+
 EXPECTED_TABLES = {
     "skillmirror.users",
     "skillmirror.user_profiles",
@@ -27,6 +33,7 @@ EXPECTED_TABLES = {
     "skillmirror.career_bookmarks",
     "skillmirror.opportunity_bookmarks",
     "skillmirror.job_applications",
+    "skillmirror.generated_questions",
 }
 
 
