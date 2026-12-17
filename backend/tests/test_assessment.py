@@ -145,6 +145,11 @@ def test_assessment_requires_authentication():
 
 def test_assessment_api():
 
+    from unittest.mock import MagicMock, patch
+    from app.db.session import get_db
+
+    previous_overrides = dict(app.dependency_overrides)
+
     app.dependency_overrides[get_current_user] = (
         lambda: SimpleNamespace(
             id=uuid4(),
@@ -152,32 +157,45 @@ def test_assessment_api():
         )
     )
 
+    app.dependency_overrides[get_db] = (
+        lambda: MagicMock()
+    )
+
     try:
-        with TestClient(app) as client:
 
-            response = client.post(
-                "/api/v1/assessments/generate",
-                json={
-                    "skills": ["Python"],
-                    "count": 2,
-                },
-            )
+        with patch(
+            "app.services.dynamic_assessment.get_settings",
+            return_value=SimpleNamespace(
+                copilot_provider="local",
+                groq_api_key=None,
+            ),
+        ):
 
-            assert response.status_code == 200
-            assert len(response.json()) == 2
+            with TestClient(app) as client:
 
-            response = client.post(
-                "/api/v1/assessments/evaluate",
-                json={
-                    "answers": {"py-01": 2}
-                },
-            )
+                response = client.post(
+                    "/api/v1/assessments/generate",
+                    json={
+                        "skills": ["Python"],
+                        "count": 2,
+                    },
+                )
 
-            assert response.status_code == 200
-            assert response.json()["score_percent"] == 100
+                assert response.status_code == 200
+                assert len(response.json()) == 2
+
+                response = client.post(
+                    "/api/v1/assessments/evaluate",
+                    json={
+                        "answers": {"py-01": 2}
+                    },
+                )
+
+                assert response.status_code == 200
+                assert response.json()["score_percent"] == 100
 
     finally:
-        app.dependency_overrides.pop(
-            get_current_user,
-            None,
-        )
+
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous_overrides)
+

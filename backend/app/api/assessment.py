@@ -1,6 +1,11 @@
+﻿"""Authenticated skill assessment API."""
+
 from fastapi import APIRouter, HTTPException
 
-from app.api.dependencies import CurrentUser
+from app.api.dependencies import (
+    CurrentUser,
+    DatabaseSession,
+)
 
 from app.schemas.assessment import (
     QuestionRequest,
@@ -9,9 +14,10 @@ from app.schemas.assessment import (
     AssessmentResult,
 )
 
-from app.services.assessment import (
-    generate_assessment,
-    evaluate_assessment,
+from app.services.dynamic_assessment import (
+    generate_dynamic_assessment,
+    evaluate_dynamic_assessment,
+    AssessmentUnavailableError,
 )
 
 
@@ -25,12 +31,33 @@ router = APIRouter(
     "/generate",
     response_model=list[AssessmentQuestion],
 )
-def generate(
+async def generate(
     payload: QuestionRequest,
+    db: DatabaseSession,
     user: CurrentUser,
 ):
 
-    return generate_assessment(payload)
+    try:
+
+        return await generate_dynamic_assessment(
+            db=db,
+            user_id=user.id,
+            request=payload,
+        )
+
+    except AssessmentUnavailableError as exc:
+
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        ) from None
+
+    except ValueError as exc:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from None
 
 
 @router.post(
@@ -39,13 +66,20 @@ def generate(
 )
 def evaluate(
     payload: AssessmentSubmission,
+    db: DatabaseSession,
     user: CurrentUser,
 ):
 
     try:
-        return evaluate_assessment(payload)
+
+        return evaluate_dynamic_assessment(
+            db=db,
+            user_id=user.id,
+            submission=payload,
+        )
 
     except ValueError as exc:
+
         raise HTTPException(
             status_code=422,
             detail=str(exc),

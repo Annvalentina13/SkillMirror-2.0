@@ -1,7 +1,9 @@
+﻿"""Skill assessment generation and evaluation."""
+
+from collections.abc import Callable
+
 from app.data.question_bank import QUESTION_BANK as BASE_QUESTION_BANK
 from app.data.quantity_question_bank import EXTRA_QUESTIONS
-
-QUESTION_BANK = [*BASE_QUESTION_BANK, *EXTRA_QUESTIONS]
 
 from app.schemas.assessment import (
     QuestionRequest,
@@ -13,6 +15,11 @@ from app.schemas.assessment import (
 
 from app.services.skill_intelligence import canonicalize
 
+
+QUESTION_BANK = [
+    *BASE_QUESTION_BANK,
+    *EXTRA_QUESTIONS,
+]
 
 QUESTION_INDEX = {
     question["id"]: question
@@ -51,11 +58,19 @@ def select_questions(
         ):
             continue
 
-        prompt = " ".join(question["prompt"].casefold().split())
-        if question["id"] in seen_ids or prompt in seen_prompts:
+        prompt = " ".join(
+            question["prompt"].casefold().split()
+        )
+
+        if (
+            question["id"] in seen_ids
+            or prompt in seen_prompts
+        ):
             continue
+
         seen_ids.add(question["id"])
         seen_prompts.add(prompt)
+
         results.append(question)
 
     return results[:request.count]
@@ -78,6 +93,9 @@ def generate_assessment(
 
 def evaluate_assessment(
     submission: AssessmentSubmission,
+    question_lookup: Callable[
+        [str], dict | None
+    ] | None = None,
 ) -> AssessmentResult:
 
     feedback = []
@@ -88,17 +106,25 @@ def evaluate_assessment(
 
         question = QUESTION_INDEX.get(question_id)
 
+        if question is None and question_lookup is not None:
+
+            question = question_lookup(question_id)
+
         if question is None:
+
             raise ValueError(
                 f"Unknown question: {question_id}"
             )
 
         if not 0 <= selected < len(question["options"]):
+
             raise ValueError(
                 f"Invalid answer index for {question_id}"
             )
 
-        correct = selected == question["correct_index"]
+        correct = (
+            selected == question["correct_index"]
+        )
 
         if correct:
             correct_count += 1
@@ -131,6 +157,7 @@ def evaluate_assessment(
         recommended_skills=sorted(weak_skills),
         warnings=[
             "Scores measure performance on submitted questions.",
+            "AI-generated answer keys may contain inaccuracies.",
             "This assessment does not certify professional proficiency.",
         ],
     )

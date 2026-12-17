@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 import re
 
 from app.data.question_bank import INTERVIEW_BANK as BASE_INTERVIEW_BANK
@@ -58,11 +60,19 @@ def contains_concept(
 
 def evaluate_interview(
     submission: InterviewSubmission,
+    question_lookup: Callable[
+        [str], dict | None
+    ] | None = None,
 ) -> InterviewFeedback:
 
     question = INTERVIEW_INDEX.get(
         submission.question_id
     )
+
+    if question is None and question_lookup is not None:
+        question = question_lookup(
+            submission.question_id
+        )
 
     if question is None:
         raise ValueError("Unknown interview question.")

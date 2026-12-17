@@ -128,43 +128,68 @@ def test_interview_requires_authentication():
 
 def test_interview_api():
 
+    from unittest.mock import MagicMock, patch
+    from app.db.session import get_db
+
+    previous = dict(app.dependency_overrides)
+
+    owner = uuid4()
+
     app.dependency_overrides[get_current_user] = (
         lambda: SimpleNamespace(
-            id=uuid4(),
+            id=owner,
             is_active=True,
         )
     )
 
+    app.dependency_overrides[get_db] = (
+        lambda: MagicMock()
+    )
+
     try:
-        with TestClient(app) as client:
 
-            response = client.post(
-                "/api/v1/interviews/generate",
-                json={
-                    "skills": ["Python"],
-                    "count": 2,
-                },
-            )
+        with patch(
+            "app.services.dynamic_interview.get_settings",
+            return_value=SimpleNamespace(
+                copilot_provider="local",
+                groq_api_key=None,
+            ),
+        ):
 
-            assert response.status_code == 200
-            assert len(response.json()) == 2
+            with TestClient(app) as client:
 
-            response = client.post(
-                "/api/v1/interviews/evaluate",
-                json={
-                    "question_id": "int-py-01",
-                    "answer": (
-                        "Lists are mutable sequences. "
-                        "Tuples are immutable."
-                    ),
-                },
-            )
+                response = client.post(
+                    "/api/v1/interviews/generate",
+                    json={
+                        "skills": ["Python"],
+                        "count": 2,
+                    },
+                )
 
-            assert response.status_code == 200
-            assert "reference_answer" in response.json()
+                assert response.status_code == 200
+                assert len(response.json()) == 2
+
+                response = client.post(
+                    "/api/v1/interviews/evaluate",
+                    json={
+                        "question_id": "int-py-01",
+                        "answer": (
+                            "Lists are mutable sequences. "
+                            "Tuples are immutable."
+                        ),
+                    },
+                )
+
+                assert response.status_code == 200
+                assert "reference_answer" in response.json()
+
+                assert (
+                    response.json()["evaluation_mode"]
+                    == "keyword"
+                )
 
     finally:
-        app.dependency_overrides.pop(
-            get_current_user,
-            None,
-        )
+
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+

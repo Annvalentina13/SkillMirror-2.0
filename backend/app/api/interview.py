@@ -1,17 +1,26 @@
+﻿"""Authenticated interview practice API."""
+
 from fastapi import APIRouter, HTTPException
 
-from app.api.dependencies import CurrentUser
+from app.api.dependencies import (
+    CurrentUser,
+    DatabaseSession,
+)
 
 from app.schemas.assessment import (
     QuestionRequest,
     InterviewQuestion,
     InterviewSubmission,
-    InterviewFeedback,
 )
 
-from app.services.interview import (
-    generate_interview,
-    evaluate_interview,
+from app.schemas.interview_ai import (
+    EnhancedInterviewFeedback,
+)
+
+from app.services.dynamic_interview import (
+    generate_dynamic_interview,
+    evaluate_dynamic_interview,
+    InterviewUnavailableError,
 )
 
 
@@ -25,27 +34,55 @@ router = APIRouter(
     "/generate",
     response_model=list[InterviewQuestion],
 )
-def generate(
+async def generate(
     payload: QuestionRequest,
-    user: CurrentUser,
-):
-
-    return generate_interview(payload)
-
-
-@router.post(
-    "/evaluate",
-    response_model=InterviewFeedback,
-)
-def evaluate(
-    payload: InterviewSubmission,
+    db: DatabaseSession,
     user: CurrentUser,
 ):
 
     try:
-        return evaluate_interview(payload)
+
+        return await generate_dynamic_interview(
+            db=db,
+            user_id=user.id,
+            request=payload,
+        )
+
+    except InterviewUnavailableError as exc:
+
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        ) from None
 
     except ValueError as exc:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from None
+
+
+@router.post(
+    "/evaluate",
+    response_model=EnhancedInterviewFeedback,
+)
+async def evaluate(
+    payload: InterviewSubmission,
+    db: DatabaseSession,
+    user: CurrentUser,
+):
+
+    try:
+
+        return await evaluate_dynamic_interview(
+            db=db,
+            user_id=user.id,
+            submission=payload,
+        )
+
+    except ValueError as exc:
+
         raise HTTPException(
             status_code=422,
             detail=str(exc),
